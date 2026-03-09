@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Thêm Sản Phẩm</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <style>
+        /* Thêm style cho dòng thông báo lỗi cụ thể bên dưới mỗi input */
+        .error-text {
+            color: #DC3545;
+            /* Màu đỏ */
+            font-size: 13px;
+            font-weight: 500;
+            margin-top: 5px;
+            display: none;
+            /* Ẩn đi mặc định, chỉ hiện khi có lỗi */
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container" style="max-width: 600px;">
+        <h2>Thêm Sản Phẩm Mới</h2>
+
+        <% if (error) { %>
+            <div class="error">
+                <%= error %>
+            </div>
+            <% } %>
+
+                <form id="addForm" action="/add" method="POST" enctype="multipart/form-data">
+                    <div class="form-group">
+                        <label>Tên sản phẩm:</label>
+                        <input type="text" id="name" name="name" placeholder="Nhập tên sản phẩm...">
+                        <div id="nameError" class="error-text">Tên sản phẩm không được để trống.</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Giá (USD):</label>
+                        <input type="number" step="0.01" id="price" name="price" placeholder="Ví dụ: 99.99">
+                        <div id="priceError" class="error-text">Giá sản phẩm phải lớn hơn 0.</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Số lượng kho:</label>
+                        <input type="number" id="quantity" name="quantity" placeholder="Nhập số lượng...">
+                        <div id="quantityError" class="error-text">Số lượng phải lớn hơn hoặc bằng 0.</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Hình ảnh sản phẩm:</label>
+                        <input type="file" id="image" name="image" accept="image/*" style="padding: 6px;">
+                        <div id="imageError" class="error-text">Vui lòng chọn một file ảnh hợp lệ.</div>
+                    </div>
+
+                    <div style="margin-top: 25px;">
+                        <button type="submit" class="btn btn-success">Lưu Sản Phẩm</button>
+                        <a href="/" class="btn btn-secondary" style="margin-left: 10px;">Hủy bỏ</a>
+                    </div>
+                </form>
+    </div>
+
+    <script>
+        document.getElementById('addForm').addEventListener('submit', function (event) {
+            let isValid = true;
+
+            // Lấy các element thông báo lỗi và ẩn chúng đi trước mỗi lần kiểm tra
+            document.querySelectorAll('.error-text').forEach(el => el.style.display = 'none');
+
+            // 1. Kiểm tra Tên sản phẩm
+            const nameInput = document.getElementById('name').value.trim();
+            if (nameInput === '') {
+                document.getElementById('nameError').style.display = 'block';
+                isValid = false;
+            }
+
+            // 2. Kiểm tra Giá
+            const priceInput = parseFloat(document.getElementById('price').value);
+            if (isNaN(priceInput) || priceInput <= 0) {
+                document.getElementById('priceError').style.display = 'block';
+                isValid = false;
+            }
+
+            // 3. Kiểm tra Số lượng
+            const quantityInput = parseFloat(document.getElementById('quantity').value);
+            // Cần kiểm tra là số nguyên và >= 0
+            if (isNaN(quantityInput) || quantityInput < 0 || !Number.isInteger(quantityInput)) {
+                document.getElementById('quantityError').style.display = 'block';
+                isValid = false;
+            }
+
+            // 4. Kiểm tra Hình ảnh (Optional)
+            const imageInput = document.getElementById('image');
+            if (imageInput.files.length > 0) {
+                const fileType = imageInput.files[0].type;
+                if (!fileType.startsWith('image/')) {
+                    document.getElementById('imageError').innerText = 'Chỉ chấp nhận file định dạng hình ảnh.';
+                    document.getElementById('imageError').style.display = 'block';
+                    isValid = false;
+                }
+            }
+
+            // Nếu có bất kỳ trường nào không hợp lệ, chặn việc gửi form
+            if (!isValid) {
+                event.preventDefault();
+            }
+        });
+    </script>
+</body>
+
+</html>
